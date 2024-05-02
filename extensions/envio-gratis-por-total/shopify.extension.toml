@@ -1,0 +1,26 @@
+api_version = "2024-01"
+
+[[extensions]]
+handle = "envio-gratis-por-total"
+name = "t:name"
+description = "t:description"
+type = "function"
+
+  [[extensions.targeting]]
+  target = "purchase.shipping-discount.run"
+  input_query = "src/run.graphql"
+  export = "run"
+
+  [extensions.build]
+  command = ""
+  path = "dist/function.wasm"
+
+  [extensions.input.variables]
+  namespace = "$app:checkout-extensibility-chile"
+  key = "function-configuration"
+
+  [extensions.ui.paths]
+  create = "/app/envio-gratis-por-total/:functionId/new"
+  details = "/app/envio-gratis-por-total/:functionId/:id"
+
+  

@@ -1,0 +1,46 @@
+query RunInput($selectedTags: [String!]){
+  cart {
+    price_transport_1: attribute(key: "price_transport_1") {
+      value
+    }
+    price_transport_2: attribute(key: "price_transport_2") {
+      value
+    }
+    price_transport_3: attribute(key: "price_transport_3") {
+      value
+    }
+    lines {
+      quantity
+      merchandise {
+        __typename
+        ...on ProductVariant {
+          product{
+            id
+            hasAnyTag(tags: $selectedTags)
+          }
+        }
+      }
+    }
+    cost {
+      subtotalAmount {
+        amount
+      }
+    } 
+    deliveryGroups {
+      id
+      deliveryOptions {
+        code
+        handle
+        title
+        cost {
+          amount
+        }
+      }
+    } 
+  }
+  discountNode {
+    metafield(namespace: "$app:checkout-hoff-discounts", key: "function-configuration") {
+      value
+    }
+  }
+}

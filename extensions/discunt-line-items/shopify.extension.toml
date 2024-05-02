@@ -1,0 +1,24 @@
+api_version = "2024-01"
+
+[[extensions]]
+handle = "discunt-line-items"
+name = "t:name"
+description = "t:description"
+type = "function"
+
+  [[extensions.targeting]]
+  target = "purchase.product-discount.run"
+  input_query = "src/run.graphql"
+  export = "run"
+
+  [extensions.build]
+  command = ""
+  path = "dist/function.wasm"
+
+  [extensions.input.variables]
+  namespace = "$app:checkout-extensibility-chile"
+  key = "function-configuration"
+
+  [extensions.ui.paths]
+  create = "/app/discount-line-items/:functionId/new"
+  details = "/app/discount-line-items/:functionId/:id"
