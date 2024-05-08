@@ -110,6 +110,7 @@ export const loader = async ({ params, request }) => {
     cantProducts: metafield?.cantProducts ?? "",
     statusFreeForCantProductShipping: metafield?.statusFreeForCantProductShipping ?? "",
     statusMicrotarifario: metafield?.statusMicrotarifario ?? "",
+    messageMicrotarifario: metafield?.messageMicrotarifario ?? "",
     codeRate1: metafield?.codeRate1 ?? "",
     codeRate2: metafield?.codeRate2 ?? "",
     codeRate3: metafield?.codeRate3 ?? "",
@@ -149,7 +150,8 @@ export const action = async ({ params, request }) => {
     statusMicrotarifario,
     codeRate1,
     codeRate2,
-    codeRate3
+    codeRate3,
+    messageMicrotarifario
   } = JSON.parse(formData.get("discount"));
 
 
@@ -178,7 +180,8 @@ export const action = async ({ params, request }) => {
           statusMicrotarifario: statusMicrotarifario,
           codeRate1: codeRate1,
           codeRate2: codeRate2,
-          codeRate3: codeRate3
+          codeRate3: codeRate3,
+          messageMicrotarifario: messageMicrotarifario
         }),
       },
     ],
@@ -235,6 +238,8 @@ export default function EnvioGratis() {
   const [codeRate1, setCodeRate1] = useState(loaderData.codeRate1);
   const [codeRate2, setCodeRate2] = useState(loaderData.codeRate2);
   const [codeRate3, setCodeRate3] = useState(loaderData.codeRate3);
+  const [messageMicrotarifario, setMessageMicrotarifario] = useState(loaderData.messageMicrotarifario);
+  
 
 
   const isLoading = navigation.state === "submitting";
@@ -271,7 +276,8 @@ export default function EnvioGratis() {
         statusMicrotarifario: checkedStatusMicrotarifario,
         codeRate1: codeRate1,
         codeRate2: codeRate2,
-        codeRate3: codeRate3
+        codeRate3: codeRate3,
+        messageMicrotarifario: messageMicrotarifario
     };
     submit({ discount: JSON.stringify(discount) }, { method: "post" });
   };  
@@ -437,6 +443,14 @@ export default function EnvioGratis() {
                     Microtarifario
                   </Text>
                   <Grid>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 12, lg: 12, xl: 12}}>
+                      <TextField
+                        label="Mensaje de microtarifario"
+                        type="text"
+                        value={messageMicrotarifario}
+                        onChange={setMessageMicrotarifario}
+                      />
+                    </Grid.Cell>
                     <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 12, lg: 12, xl: 12}}>
                       <Checkbox
                         label="Configuración Microtarifario"

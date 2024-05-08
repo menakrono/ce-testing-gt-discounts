@@ -34,6 +34,7 @@ export function run(input) {
   *   codeRate1: string
   *   codeRate2: string
   *   codeRate3: string
+  *   messageMicrotarifario: string
   * }}
   */
 
@@ -161,7 +162,7 @@ export function run(input) {
             }
           },
           targets: targetMicrotarifario1,
-          message: "Microtarifario"
+          message: configuration.messageMicrotarifario
         },
         {
           value: {
@@ -171,7 +172,7 @@ export function run(input) {
             }
           },
           targets: targetMicrotarifario2,
-          message: "Microtarifario"
+          message: configuration.messageMicrotarifario
         },
         {
           value: {
@@ -181,7 +182,7 @@ export function run(input) {
             }
           },
           targets: targetMicrotarifario3,
-          message: "Microtarifario"
+          message: configuration.messageMicrotarifario
         }
       ]
     };

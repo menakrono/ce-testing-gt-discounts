@@ -2,7 +2,7 @@
 
 client_id = "4968d26415cb0300f87090ee52a38b58"
 name = "checkout-hoff-discounts"
-application_url = "https://qualifications-slots-examinations-customer.trycloudflare.com"
+application_url = "https://qualification-treating-insulation-netscape.trycloudflare.com"
 embedded = true
 
 [build]
@@ -16,9 +16,9 @@ scopes = "write_discounts,write_products"
 
 [auth]
 redirect_urls = [
-  "https://qualifications-slots-examinations-customer.trycloudflare.com/auth/callback",
-  "https://qualifications-slots-examinations-customer.trycloudflare.com/auth/shopify/callback",
-  "https://qualifications-slots-examinations-customer.trycloudflare.com/api/auth/callback"
+  "https://qualification-treating-insulation-netscape.trycloudflare.com/auth/callback",
+  "https://qualification-treating-insulation-netscape.trycloudflare.com/auth/shopify/callback",
+  "https://qualification-treating-insulation-netscape.trycloudflare.com/api/auth/callback"
 ]
 
 [webhooks]

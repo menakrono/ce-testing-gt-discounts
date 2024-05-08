@@ -88,6 +88,7 @@ export const action = async ({ params, request }) => {
                 codeRate3: configuration?.codeRate3 ?? "",
                 cantProducts: configuration.cantProducts,
                 statusFreeForCantProductShipping: configuration.statusFreeForCantProductShipping,
+                messageMicrotarifario: configuration.messageMicrotarifario ?? ""
               }),
             },
           ],
@@ -122,6 +123,8 @@ export default function EnvioGratis() {
   const [codeRate1, setCodeRate1] = useState("");
   const [codeRate2, setCodeRate2] = useState("");
   const [codeRate3, setCodeRate3] = useState("");
+  const [messageMicrotarifario, setMessageMicrotarifario] = useState("");
+  
 
   useEffect(() => {
     if (actionData?.errors.length === 0) {
@@ -164,6 +167,7 @@ export default function EnvioGratis() {
         codeRate1: useField(null),
         codeRate2: useField(null),
         codeRate3: useField(null),
+        messageMicrotarifario: useField(null)
       },
     },
     onSubmit: async (form) => {
@@ -184,7 +188,8 @@ export default function EnvioGratis() {
             statusMicrotarifario: checkedStatusMicrotarifario,
             codeRate1: codeRate1,
             codeRate2: codeRate2,
-            codeRate3: codeRate3
+            codeRate3: codeRate3,
+            messageMicrotarifario: messageMicrotarifario
         },
       };
 
@@ -356,6 +361,14 @@ export default function EnvioGratis() {
                     Microtarifario
                   </Text>
                   <Grid>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 12, lg: 12, xl: 12}}>
+                      <TextField
+                        label="Mensaje de microtarifario"
+                        type="text"
+                        value={messageMicrotarifario}
+                        onChange={setMessageMicrotarifario}
+                      />
+                    </Grid.Cell>
                     <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 12, lg: 12, xl: 12}}>
                       <Checkbox
                         label="Configuración Microtarifario"
