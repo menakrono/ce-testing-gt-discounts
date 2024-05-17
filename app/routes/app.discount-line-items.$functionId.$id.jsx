@@ -93,7 +93,7 @@ export const loader = async ({ params, request }) => {
               }
             }
           }
-          metafield(namespace: "$app:checkout-extensibility-chile", key: "function-configuration") {
+          metafield(namespace: "$app:checkout-hoff-discounts", key: "function-configuration") {
             id,
             value
           }
@@ -196,7 +196,7 @@ export const action = async ({ params, request }) => {
             ...baseDiscount,
             metafields: [
               {
-                namespace: "$app:checkout-extensibility-chile",
+                namespace: "$app:checkout-hoff-discounts",
                 key: "function-configuration",
                 type: "json",
                 value: JSON.stringify({
