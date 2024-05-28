@@ -1,5 +1,5 @@
 {
-  "name": "checkout-extensibility-chile",
+  "name": "checkout-hoff-discounts",
   "private": true,
   "scripts": {
     "build": "remix build",
