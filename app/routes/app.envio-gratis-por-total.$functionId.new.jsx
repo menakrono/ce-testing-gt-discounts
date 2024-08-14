@@ -79,8 +79,14 @@ export const action = async ({ params, request }) => {
               value: JSON.stringify({
                 totalBuy: configuration.totalBuy,
                 percentage: configuration.percentage,
+                codeRate1FreeShippingApply: configuration?.codeRate1FreeShippingApply ?? "",
+                codeRate2FreeShippingApply: configuration?.codeRate2FreeShippingApply ?? "",
+                codeRate3FreeShippingApply: configuration?.codeRate3FreeShippingApply ?? "",
+                codeRate4FreeShippingApply: configuration?.codeRate4FreeShippingApply ?? "",
+                codeRate5FreeShippingApply: configuration?.codeRate5FreeShippingApply ?? "",
                 statusFreeShipping: configuration.statusFreeShipping,
                 selectedTags: configuration.selectedTags,
+                selectedTagsCustomer: configuration.selectedTagsCustomer,
                 statusFreeForTagShipping: configuration.statusFreeForTagShipping,
                 statusMicrotarifario: configuration?.statusMicrotarifario ?? "",
                 codeRate1: configuration?.codeRate1 ?? "",
@@ -88,7 +94,16 @@ export const action = async ({ params, request }) => {
                 codeRate3: configuration?.codeRate3 ?? "",
                 cantProducts: configuration.cantProducts,
                 statusFreeForCantProductShipping: configuration.statusFreeForCantProductShipping,
-                messageMicrotarifario: configuration.messageMicrotarifario ?? ""
+                messageMicrotarifario: configuration.messageMicrotarifario ?? "",
+                dataRates: configuration.dataRates ?? "",
+                checkedStatusFirstOrder: configuration.checkedStatusFirstOrder ?? "",
+                statusClientAbandonedCartShipping: configuration.statusClientAbandonedCartShipping ?? "",
+                statusForSuscription: configuration.statusForSuscription ?? "",
+                messageSuscriptor: configuration.messageSuscriptor ?? "",
+                tagProductFreeShipping: configuration?.tagProductFreeShipping ?? "",
+                tagExcluyenFreeShipping: configuration?.tagExcluyenFreeShipping ?? "",
+                tagCustomerAbandonedCartFreeShipping: configuration?.tagCustomerAbandonedCartFreeShipping ?? "",
+                tagCustomerSuscriptorExcluyenFreeShipping: configuration?.tagCustomerSuscriptorExcluyenFreeShipping ?? ""
               }),
             },
           ],
@@ -114,16 +129,31 @@ export default function EnvioGratis() {
   const isLoading = navigation.state === "submitting";
   const submitErrors = actionData?.errors || [];
   const redirect = Redirect.create(app);
+  const [codeRate1FreeShippingApply, setCodeRate1FreeShippingApply] = useState("");
+  const [codeRate2FreeShippingApply, setCodeRate2FreeShippingApply] = useState("");
+  const [codeRate3FreeShippingApply, setCodeRate3FreeShippingApply] = useState("");
+  const [codeRate4FreeShippingApply, setCodeRate4FreeShippingApply] = useState("");
+  const [codeRate5FreeShippingApply, setCodeRate5FreeShippingApply] = useState("");
   const [checkedShippingFree, setCheckedShippingFree] = useState(false);
   const [checkedShippingForTagFree, setCheckedShippingForTagFree] = useState(false);
   const [arrayTags, setArrayTags] = useState("");
+  const [arrayCustomerTags, setArrayCustomerTags] = useState("");
   const [cantProducts, setCantProducts] = useState(0);
   const [checkedShippingForCantProductFree, setCheckedShippingForCantProductFree] = useState(0);
   const [checkedStatusMicrotarifario, setCheckedStatusMicrotarifario] = useState(false); 
   const [codeRate1, setCodeRate1] = useState("");
   const [codeRate2, setCodeRate2] = useState("");
   const [codeRate3, setCodeRate3] = useState("");
+  const [dataRates, setDataRates] = useState("");
   const [messageMicrotarifario, setMessageMicrotarifario] = useState("");
+  const [checkedStatusFirstOrder, setCheckedStatusFirstOrder] = useState(false); 
+  const [checkedClientAbandonedCartShipping, setClientAbandonedCartShipping] = useState(false); 
+  const [tagProductFreeShipping, setTagProductFreeShipping] = useState("");
+  const [tagExcluyenFreeShipping, setTagExcluyenFreeShipping] = useState("");
+  const [tagCustomerAbandonedCartFreeShipping, setTagCustomerAbandonedCartFreeShipping] = useState("");
+  const [tagCustomerSuscriptorExcluyenFreeShipping, setTagCustomerSuscriptorFreeShipping] = useState("");
+  const [checkedStatusForSuscription, setStatusForSuscription] = useState(false);
+  const [messageSuscriptor, setMessageSuscriptor] = useState("");
   
 
   useEffect(() => {
@@ -158,8 +188,14 @@ export default function EnvioGratis() {
       configuration: {
         totalBuy: useField('0'),
         percentage: useField('0'),
+        codeRate1FreeShippingApply: useField(null),
+        codeRate2FreeShippingApply: useField(null),
+        codeRate3FreeShippingApply: useField(null),
+        codeRate4FreeShippingApply: useField(null),
+        codeRate5FreeShippingApply: useField(null),
         statusFreeShipping: useField(false),
         selectedTags: useField([]),
+        selectedTagsCustomer: useField([]),
         statusFreeForTagShipping: useField(false),
         cantProducts: useField('0'),
         statusFreeForCantProductShipping: useField(false),
@@ -167,7 +203,13 @@ export default function EnvioGratis() {
         codeRate1: useField(null),
         codeRate2: useField(null),
         codeRate3: useField(null),
-        messageMicrotarifario: useField(null)
+        messageMicrotarifario: useField(null),
+        dataRates: useField(null),
+        checkedStatusFirstOrder: useField(null),
+        tagProductFreeShipping: useField(null),
+        tagExcluyenFreeShipping: useField(null),
+        tagCustomerAbandonedCartFreeShipping: useField(null),
+        tagCustomerSuscriptorExcluyenFreeShipping: useField(null)
       },
     },
     onSubmit: async (form) => {
@@ -182,6 +224,7 @@ export default function EnvioGratis() {
             percentage: parseFloat(100),
             statusFreeShipping: checkedShippingFree,
             selectedTags: arrayTags.split(","),
+            selectedTagsCustomer: arrayCustomerTags.split(","),
             statusFreeForTagShipping: checkedShippingForTagFree,
             cantProducts: cantProducts,
             statusFreeForCantProductShipping: checkedShippingForCantProductFree,
@@ -189,7 +232,22 @@ export default function EnvioGratis() {
             codeRate1: codeRate1,
             codeRate2: codeRate2,
             codeRate3: codeRate3,
-            messageMicrotarifario: messageMicrotarifario
+            messageMicrotarifario: messageMicrotarifario,
+            codeRate1FreeShippingApply: codeRate1FreeShippingApply,
+            codeRate2FreeShippingApply: codeRate2FreeShippingApply,
+            codeRate3FreeShippingApply: codeRate3FreeShippingApply,
+            codeRate4FreeShippingApply: codeRate4FreeShippingApply,
+            codeRate5FreeShippingApply: codeRate5FreeShippingApply,
+            dataRates: dataRates,
+            checkedStatusFirstOrder: checkedStatusFirstOrder,
+            statusClientAbandonedCartShipping: checkedClientAbandonedCartShipping,
+            statusClientAbandonedCartShipping: checkedClientAbandonedCartShipping,
+            statusForSuscription: checkedStatusForSuscription,
+            messageSuscriptor: messageSuscriptor,
+            tagProductFreeShipping: tagProductFreeShipping,
+            tagExcluyenFreeShipping: tagExcluyenFreeShipping,
+            tagCustomerAbandonedCartFreeShipping: tagCustomerAbandonedCartFreeShipping,
+            tagCustomerSuscriptorExcluyenFreeShipping: tagCustomerSuscriptorExcluyenFreeShipping
         },
       };
 
@@ -237,6 +295,43 @@ export default function EnvioGratis() {
     setCheckedStatusMicrotarifario(data)
   });
 
+  const handleChangeClientAbandonedCartShipping = useCallback((data) => {
+    setClientAbandonedCartShipping(data)
+  });
+
+
+  const handleStatusForSuscription = useCallback((data) => {
+    setStatusForSuscription(data)
+  });
+
+  const handleTagsProductFreeShipping = useCallback((data) => {
+    let dataArray = data;
+    dataArray += ","+tagExcluyenFreeShipping; 
+    setTagProductFreeShipping(data);
+    setArrayTags(dataArray);
+  });
+
+  const handleTagsExcluyenFreeShipping = useCallback((data) => {
+    let dataArray = tagProductFreeShipping;
+    dataArray += ","+data; 
+    setTagExcluyenFreeShipping(data);
+    setArrayTags(dataArray);
+  });
+
+  const handleCustomerAbandonedCartFreeShipping = useCallback((data) => {
+    let dataArray = data;
+    dataArray += ","+tagCustomerSuscriptorExcluyenFreeShipping; 
+    setTagCustomerAbandonedCartFreeShipping(data);
+    setArrayCustomerTags(dataArray)
+  });
+
+  const handleCustomerSuscriptorFreeShipping = useCallback((data) => {
+    let dataArray = tagCustomerAbandonedCartFreeShipping;
+    dataArray += ","+data; 
+    setTagCustomerSuscriptorFreeShipping(data);
+    setArrayCustomerTags(dataArray)
+  })
+
   const options = [
     {label: 'Seleccionar una transportadora', value: ''},
     {label: 'Blue Express', value: 'Blue Express'},
@@ -254,7 +349,9 @@ export default function EnvioGratis() {
     {label: 'Urbano mp', value: 'Urbano mp'},
     {label: 'Estandar', value: 'estandar'},
     {label: 'Nextday', value: 'nextday'},
-    {label: 'Sameday', value: 'sameday'}
+    {label: 'Sameday', value: 'sameday'},
+    {label: 'Caja Impacto', value: 'Caja Impacto'},
+    {label: 'Coordinadora', value:'Coordinadora'}
   ];
 
 
@@ -286,6 +383,80 @@ export default function EnvioGratis() {
               { /* Collect data for the configuration metafield. */ }
               <Card>
                 <BlockStack gap="3">
+                    <Text variant="headingMd" as="h2">
+                      Costos Transportadoras
+                    </Text>
+                    <Grid>
+                      <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 12, lg: 12, xl: 12}}>
+                        <TextField
+                          name="dataRates"
+                          label="json con data de transportadoras"
+                          autoComplete="on"
+                          value={dataRates}
+                          onChange={setDataRates}
+                        />
+                      </Grid.Cell>
+                    </Grid>  
+                    <Text variant="headingMd" as="h2">
+                      Transportadoras en las que aplica el envio gratis
+                    </Text>
+                    <Grid>
+                      <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 3, lg: 3, xl: 3}}>
+                        <Select
+                          name="codeRate1FreeShippingApply"
+                          label="Code Tarifa 1"
+                          options={options}
+                          value={codeRate1FreeShippingApply}
+                          onChange={setCodeRate1FreeShippingApply}
+                          disabled={isLoading}
+                          requiredIndicator
+                        />
+                      </Grid.Cell>
+                      <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 3, lg: 3, xl: 3}}>
+                        <Select
+                          name="codeRate2FreeShippingApply"
+                          label="Code Tarifa 2"
+                          options={options}
+                          value={codeRate2FreeShippingApply}
+                          onChange={setCodeRate2FreeShippingApply}
+                          disabled={isLoading}
+                          requiredIndicator
+                        />
+                      </Grid.Cell>
+                      <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 3, lg: 3, xl: 3}}>
+                        <Select
+                          name="codeRate3FreeShippingApply"
+                          label="Code Tarifa 3"
+                          options={options}
+                          value={codeRate3FreeShippingApply}
+                          onChange={setCodeRate3FreeShippingApply}
+                          disabled={isLoading}
+                          requiredIndicator
+                        />
+                      </Grid.Cell>
+                      <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 3, lg: 3, xl: 3}}>
+                        <Select
+                          name="codeRate4FreeShippingApply"
+                          label="Code Tarifa 4"
+                          options={options}
+                          value={codeRate4FreeShippingApply}
+                          onChange={setCodeRate4FreeShippingApply}
+                          disabled={isLoading}
+                          requiredIndicator
+                        />
+                      </Grid.Cell>
+                      <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 3, lg: 3, xl: 3}}>
+                        <Select
+                          name="codeRate5FreeShippingApply"
+                          label="Code Tarifa 5"
+                          options={options}
+                          value={codeRate5FreeShippingApply}
+                          onChange={setCodeRate5FreeShippingApply}
+                          disabled={isLoading}
+                          requiredIndicator
+                        />
+                      </Grid.Cell>
+                    </Grid>
                     <Text variant="headingMd" as="h2">
                       Envio Gratis por Total Carrito
                     </Text>
@@ -324,8 +495,8 @@ export default function EnvioGratis() {
                         <TextField
                           label="Tags"
                           type="text"
-                          value={arrayTags}
-                          onChange={setArrayTags}
+                          value={tagProductFreeShipping}
+                          onChange={handleTagsProductFreeShipping}
                         />
                       </Grid.Cell>
                     </Grid>
@@ -355,6 +526,81 @@ export default function EnvioGratis() {
                     </Grid>
                 </BlockStack>
               </Card>
+              <Card>
+                <BlockStack gap="3">
+                  <Text variant="headingMd" as="h2">
+                      Envio Gratis a cliente con tag de carrito abandonado
+                  </Text>
+                  <Grid>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 6, lg: 6, xl: 6}}>
+                      <Checkbox
+                          label="Envio Gratis a cliente con tag de carrito abandonado"
+                          checked={checkedClientAbandonedCartShipping}
+                          onChange={handleChangeClientAbandonedCartShipping}
+                        />
+                    </Grid.Cell>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 6, md: 6, lg: 6, xl: 6}}>
+                        <TextField
+                          labelHidden
+                          label="Tags"
+                          type="text"
+                          placeholder="Tags"
+                          value={tagCustomerAbandonedCartFreeShipping}
+                          onChange={handleCustomerAbandonedCartFreeShipping}
+                        />
+                    </Grid.Cell>  
+                  </Grid>
+                </BlockStack>
+              </Card>
+              <Card>
+                <BlockStack gap="300">
+                  <Text variant="headingMd" as="h2">
+                    Envio Gratis por suscripción
+                  </Text>
+                  <Grid>
+                    <Grid.Cell columnSpan={{xs: 6, sm: 6, md: 6, lg: 6, xl: 6}}>
+                      <Checkbox
+                        label="Envio Gratis por suscripción"
+                        checked={checkedStatusForSuscription}
+                        onChange={handleStatusForSuscription}
+                      />
+                    </Grid.Cell>
+                    <Grid.Cell columnSpan={{xs: 6, sm: 6, md: 6, lg: 6, xl: 6}}>
+                      <TextField
+                        label="Tags que se excluyen"
+                        labelHidden
+                        type='text'
+                        autoComplete="on"
+                        placeholder='Tags que se excluyen'
+                        value={tagExcluyenFreeShipping}
+                        onChange={handleTagsExcluyenFreeShipping}
+                      />
+                    </Grid.Cell>
+                    <Grid.Cell columnSpan={{xs: 6, sm: 6, md: 6, lg: 6, xl: 6}}>
+                      <TextField
+                        label="Tags suscriptor"
+                        labelHidden
+                        type='text'
+                        autoComplete="on"
+                        placeholder='Tags suscriptor'
+                        value={tagCustomerSuscriptorExcluyenFreeShipping}
+                        onChange={handleCustomerSuscriptorFreeShipping}
+                      />
+                    </Grid.Cell>
+                    <Grid.Cell columnSpan={{xs: 6, sm: 6, md: 6, lg: 6, xl: 6}}>
+                      <TextField
+                        label="Mensaje de descuento"
+                        labelHidden
+                        type='text'
+                        autoComplete="on"
+                        placeholder='Mensaje de descuento'
+                        value={messageSuscriptor}
+                        onChange={setMessageSuscriptor}
+                      />
+                    </Grid.Cell>
+                  </Grid>  
+                </BlockStack>
+              </Card> 
               <Card>
                 <BlockStack gap="3">
                   <Text variant="headingMd" as="h2">

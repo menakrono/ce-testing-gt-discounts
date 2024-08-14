@@ -16,7 +16,7 @@ type = "function"
   path = "dist/function.wasm"
 
   [extensions.input.variables]
-  namespace = "$app:checkout-extensibility-chile"
+  namespace = "$app:checkout-hoff-discounts"
   key = "function-configuration"
 
   [extensions.ui.paths]

@@ -35,6 +35,19 @@ export function run(input) {
   *   codeRate2: string
   *   codeRate3: string
   *   messageMicrotarifario: string
+  *   codeRate1FreeShippingApply: string
+  *   codeRate2FreeShippingApply: string
+  *   codeRate3FreeShippingApply: string
+  *   codeRate4FreeShippingApply: string
+  *   codeRate5FreeShippingApply: string
+  *   dataRates: string
+  *   statusClientAbandonedCartShipping: boolean
+  *   statusForSuscription: boolean
+  *   messageSuscriptor: string
+  *   tagProductFreeShipping: string
+  *   tagExcluyenFreeShipping: string,
+  *   tagCustomerAbandonedCartFreeShipping: string
+  *   tagCustomerSuscriptorExcluyenFreeShipping: string
   * }}
   */
 
@@ -47,7 +60,10 @@ export function run(input) {
   }
 
   const cartTotal = parseFloat(input.cart.cost.subtotalAmount.amount ?? "0.0");
+  const isOneFirstOrder = input.cart.buyerIdentity?.customer?.numberOfOrders == 0?true:false;
+
   let productTag = false;
+  let productExclude = false;
   let cantProducts = 0;
   let targets = [];
   let valueAttributeRate1 = parseFloat(input.cart?.price_transport_1?.value ?? "0.0");
@@ -60,56 +76,119 @@ export function run(input) {
   let targetMicrotarifario2 = [];
   let targetMicrotarifario3 = [];
   let message = "";
+  let customerTagAbandonedCart = false;
+  let customerTagSuscriptor = false;
+
+  let jsonRates = configuration.dataRates != undefined &&  configuration.dataRates != null && configuration.dataRates != ""?JSON.parse(configuration.dataRates):[];
+  let arrayRates = jsonRates?.rates;
+
+  let tagCustomerAbandonedCart = configuration.tagCustomerAbandonedCartFreeShipping?.split(",");
+  let tagCustomerSuscriptor = configuration.tagCustomerSuscriptorExcluyenFreeShipping?.split(",");
+  let tagProduct = configuration.tagProductFreeShipping?.split(",");
+  let tagExcludeProduct = configuration.tagExcluyenFreeShipping?.split(",");
+  
+  if(tagCustomerAbandonedCart?.length > 0){
+    tagCustomerAbandonedCart.map(element => {
+      if(input.cart.buyerIdentity?.customer?.hasTags.find(tag => tag.tag.toLocaleUpperCase() == element.toLocaleUpperCase() && tag.hasTag) != undefined){
+        customerTagAbandonedCart = true;
+      }
+    });
+  }
+
+  if(tagCustomerSuscriptor?.length > 0){
+    tagCustomerSuscriptor.map(element => {
+      if(input.cart.buyerIdentity?.customer?.hasTags.find(tag => tag.tag.toLocaleUpperCase() == element.toLocaleUpperCase() && tag.hasTag) != undefined){
+        customerTagSuscriptor = true;
+      }
+    });
+  }
+
+  const deliveryOptionsApplied = (options) => {
+    options
+    .flatMap(group => group.deliveryOptions)
+    .map(option => {
+      const delivery = /** @type {CartDeliveryOption} */ (option);
+
+      if(delivery.code == configuration.codeRate1FreeShippingApply){
+        targets.push({
+          deliveryOption: {
+            handle: delivery.handle
+          }
+        })
+      }else if(delivery.code == configuration.codeRate2FreeShippingApply){
+        targets.push({
+          deliveryOption: {
+            handle: delivery.handle
+          }
+        })
+      }else if(delivery.code == configuration.codeRate3FreeShippingApply){
+        targets.push({
+          deliveryOption: {
+            handle: delivery.handle
+          }
+        })
+      }else if(delivery.code == configuration.codeRate4FreeShippingApply){
+        targets.push({
+          deliveryOption: {
+            handle: delivery.handle
+          }
+        })
+      }else if(delivery.code?.includes(configuration.codeRate5FreeShippingApply)){
+        targets.push({
+          deliveryOption: {
+            handle: delivery.handle
+          }
+        })
+      }
+    })
+  }
 
   input.cart.lines
   .filter(line => line.merchandise.__typename == "ProductVariant")
   .map(line => {
     cantProducts += line.quantity;
     const variant = /** @type {ProductVariant} */ (line.merchandise);
-    if(variant.product.hasAnyTag){
-      productTag = true;
+    if(tagProduct?.length > 0){
+      tagProduct.map(element => {
+        if(variant.product.hasTags?.find(tag => tag.tag.toLocaleUpperCase() == element.toLocaleUpperCase() && tag.hasTag) != undefined){
+          productTag = true;
+        }
+      });
+    }
+
+    if(tagExcludeProduct?.length > 0){
+      tagExcludeProduct.map(element => {
+        if(variant.product.hasTags?.find(tag => tag.tag.toLocaleUpperCase() == element.toLocaleUpperCase() && tag.hasTag) != undefined){
+          productExclude = true;
+        }
+      });
     }
   })
 
+  console.log(productTag);
+
   if(configuration.statusFreeShipping && cartTotal >= configuration.totalBuy){
-    targets = input.cart.deliveryGroups
-      .map(option => {
-        const delivery = /** @type {CartDeliveryGroup} */ (option);
-        return /** @type {Target} */ ({
-          deliveryGroup: {
-            id: delivery.id
-          }
-        });
-    });
+    deliveryOptionsApplied(input.cart.deliveryGroups);
     message = "Envío gratis por total en compra";
   }else if(configuration.statusFreeForTagShipping && productTag){
-    targets = input.cart.deliveryGroups
-      .map(option => {
-        const delivery = /** @type {CartDeliveryGroup} */ (option);
-        return /** @type {Target} */ ({
-          deliveryGroup: {
-            id: delivery.id
-          }
-        });
-    });
+    deliveryOptionsApplied(input.cart.deliveryGroups);
     message = "Envío gratis por tag";
   }else if(configuration.statusFreeForCantProductShipping && cantProducts >= configuration.cantProducts){
-    targets = input.cart.deliveryGroups
-      .map(option => {
-        const delivery = /** @type {CartDeliveryGroup} */ (option);
-        return /** @type {Target} */ ({
-          deliveryGroup: {
-            id: delivery.id
-          }
-        });
-    });
+    deliveryOptionsApplied(input.cart.deliveryGroups);
     message = "Envío gratis por cantidad de productos";
+  }else if(configuration.statusClientAbandonedCartShipping && customerTagAbandonedCart){
+    deliveryOptionsApplied(input.cart.deliveryGroups);
+    message = "ENVIO GRATIS por Carritos Abandonados";
+  }else if(configuration.statusForSuscription && configuration.messageSuscriptor && isOneFirstOrder && customerTagSuscriptor && productExclude == false){
+    deliveryOptionsApplied(input.cart.deliveryGroups);
+    message = configuration.messageSuscriptor;
   }else if(configuration.statusMicrotarifario && configuration.codeRate1 != "" && configuration.codeRate2 != "" && configuration.codeRate3 != ""){
     input.cart.deliveryGroups
       .flatMap(group => group.deliveryOptions)
       .map(option => {
         const delivery = /** @type {CartDeliveryOption} */ (option);
         if(delivery.code == configuration.codeRate1){
+          console.log(valueAttributeRate1);
           valueRate1 =  parseFloat(delivery.cost.amount) - valueAttributeRate1
           targetMicrotarifario1.push({
             deliveryOption: {
@@ -117,6 +196,7 @@ export function run(input) {
             }
           })
         }else if(delivery.code == configuration.codeRate2){
+          console.log(valueAttributeRate2)
           valueRate2 = parseFloat(delivery.cost.amount) - valueAttributeRate2
           targetMicrotarifario2.push({
             deliveryOption: {
@@ -124,6 +204,7 @@ export function run(input) {
             }
           })
         }else if(delivery.code == configuration.codeRate3){
+          console.log(valueAttributeRate3);
           valueRate3 = parseFloat(delivery.cost.amount) - valueAttributeRate3
           targetMicrotarifario3.push({
             deliveryOption: {   
@@ -133,7 +214,64 @@ export function run(input) {
         }
     });
   }else{
-    targets = [];
+    if(input.cart.deliveryGroups.length > 0){
+      let arrayDiscounts = [];
+
+      input.cart.deliveryGroups[0].deliveryOptions
+      .map(option => {
+        const delivery = /** @type {CartDeliveryOption} */ (option);
+        if(arrayRates?.find(element => element?.code == delivery?.code && element?.zone == input.cart.deliveryGroups[0]?.deliveryAddress?.provinceCode ) != undefined){
+          if(parseFloat(delivery?.cost?.amount) > parseFloat(arrayRates?.find(element => element?.code == delivery?.code && element?.zone == input.cart.deliveryGroups[0]?.deliveryAddress?.provinceCode )?.cost)){
+            arrayDiscounts.push({
+              value: {
+                fixedAmount: {
+                  amount: arrayRates?.find(element => element?.code == delivery?.code && element?.zone == input.cart.deliveryGroups[0]?.deliveryAddress?.provinceCode )?.cost
+                }
+              },
+              targets: [
+                {
+                  deliveryOption: {   
+                    handle: delivery.handle
+                  }
+                }
+              ],
+              message: "Descuento en transportadoras"  
+            })
+          }else{
+            return EMPTY_DISCOUNT;
+          }
+          
+        }else if(arrayRates?.find(element => element?.code == delivery?.code && element?.zone == "COL") != undefined){
+          if(parseFloat(delivery?.cost?.amount) > parseFloat(arrayRates?.find(element => element?.code == delivery?.code && element?.zone == input.cart.deliveryGroups[0]?.deliveryAddress?.provinceCode )?.cost)){
+            arrayDiscounts.push({
+              value: {
+                fixedAmount: {
+                  amount: arrayRates?.find(element => element?.code == delivery?.code && element?.zone == input.cart.deliveryGroups[0]?.deliveryAddress?.provinceCode )?.cost
+                }
+              },
+              targets: [
+                {
+                  deliveryOption: {   
+                    handle: delivery.handle
+                  }
+                }
+              ],
+              message: "Descuento en transportadoras"  
+            })
+          }else{
+            return EMPTY_DISCOUNT;
+          }
+        }else{
+          return EMPTY_DISCOUNT;
+        }
+      });
+
+      return {
+        discounts: arrayDiscounts
+      };
+    }else{
+      targets = [];
+    }
   }
 
   if(targets.length > 0){
