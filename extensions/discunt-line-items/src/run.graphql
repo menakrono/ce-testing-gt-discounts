@@ -1,20 +1,33 @@
 query RunInput ($selectedProductTags: [String!]){
   cart {
+    items_with_store: attribute(key: "items_with_store") {
+      value
+    }
     lines {
+      id
       quantity
+       store_selected: attribute (key: "store_selected"){
+          value
+      }
       cost {
+        amountPerQuantity {
+          amount
+        }
         subtotalAmount{
           amount
         }
       }
-      merchandise {
+       merchandise {
         __typename
         ...on ProductVariant {
+          id
+          product{
             id
-            product {
-              id
-              hasAnyTag(tags: $selectedProductTags)
+            hasTags(tags: $selectedProductTags){
+              tag
+              hasTag
             }
+          }
         }
       }
     }

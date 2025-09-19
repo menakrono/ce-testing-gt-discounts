@@ -1,9 +1,12 @@
-api_version = "2024-01"
+api_version = "2025-07"
 
 [[extensions]]
 handle = "envio-gratis-por-total"
 name = "t:name"
 description = "t:description"
+
+uid = "f5b51374-165c-4c56-dec9-562a950c1bafa7fdad42"
+
 type = "function"
 
   [[extensions.targeting]]

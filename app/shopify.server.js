@@ -34,7 +34,7 @@ const shopify = shopifyApp({
         },
         key: "geographical-level",
         name: "Validation Configuration",
-        namespace: "$app:checkout-extensibility-chile",
+        namespace: "$app:checkout-hoff-discounts",
         ownerType: "VALIDATION",
         type: "json",
       };

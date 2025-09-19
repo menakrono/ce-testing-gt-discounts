@@ -1,6 +1,6 @@
 query RunInput {
   discountNode {
-    metafield(namespace: "$app:checkout-extensibility-chile", key: "discount-order") {
+    metafield(namespace: "$app:checkout-hoff-discounts", key: "discount-order") {
       value
     }
   }

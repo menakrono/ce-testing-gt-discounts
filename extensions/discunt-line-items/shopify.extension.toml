@@ -1,9 +1,12 @@
-api_version = "2024-01"
+api_version = "2025-07"
 
 [[extensions]]
 handle = "discunt-line-items"
 name = "t:name"
 description = "t:description"
+
+uid = "232f8376-9f63-a356-e486-57563a0f63366131574c"
+
 type = "function"
 
   [[extensions.targeting]]
@@ -16,7 +19,7 @@ type = "function"
   path = "dist/function.wasm"
 
   [extensions.input.variables]
-  namespace = "$app:checkout-extensibility-chile"
+  namespace = "$app:checkout-hoff-discounts"
   key = "function-configuration"
 
   [extensions.ui.paths]

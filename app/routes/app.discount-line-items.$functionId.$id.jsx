@@ -62,7 +62,19 @@ export const loader = async ({ params, request }) => {
         messageSaleProductExcludeTag: "",
         statusSaleCashbackTag: false,
         percentageCashbackTag: "0",
-        messageSaleCashbackTag: ""
+        messageSaleCashbackTag: "",
+
+        statusSpecificProductForOther: false,
+        percentageSpecificProductForOther: "0",
+        cantSpecificProductForOther: 0,
+        cantSpecificProductForOtherY: 0,
+        messageSpecificProductForOther: "", 
+        productDiscountForTag: "",
+        productDiscountForExcludeTag: "",
+        productDiscountForTagCashback: "",
+        productDiscountBuyXGetY: "",
+        productDiscountBuyXGetYExclude: "",
+        statusDiscountBuyXGetYByLineItems: false,
       }
     };
   }
@@ -108,22 +120,25 @@ export const loader = async ({ params, request }) => {
 
 
   const responseJson = await response.json();
+  console.log("Loader response:", JSON.stringify(responseJson, null, 2));
   
   const metafield =
     responseJson.data.discountNode?.metafield?.value &&
     JSON.parse(responseJson.data.discountNode.metafield.value);
 
-  let tags = metafield?.selectedProductTags ?? "";
-  let textTags = "";
+  console.log("Parsed metafield:", metafield);
 
-  for(let i = 0; i < tags.length; i++){
-    if(tags.length == 1){
-      textTags += tags[i];
-    }else{
-      textTags += tags[i] + ", ";
-    }
+  // let tags = metafield?.selectedProductTags ?? "";
+  // let textTags = "";
+
+  // for(let i = 0; i < tags.length; i++){
+  //   if(tags.length == 1){
+  //     textTags += tags[i];
+  //   }else{
+  //     textTags += tags[i] + ", ";
+  //   }
     
-  }
+  // }
 
   return json({
     metafieldID: responseJson.data.discountNode?.metafield?.id,
@@ -133,7 +148,8 @@ export const loader = async ({ params, request }) => {
     messageSaleCantProduct: metafield?.messageSaleCantProduct ?? "",
     statusSaleProductTag: metafield?.statusSaleProductTag ?? "",
     percentageProductTag: metafield?.percentageProductTag ?? "",
-    selectedProductTags: textTags,
+    // selectedProductTags: textTags,
+    selectedProductTags: metafield?.selectedProductTags ?? "",
     messageSaleProductTag: metafield?.messageSaleProductTag ?? "",
     statusSaleProductExcludeTag: metafield?.statusSaleProductExcludeTag ?? "",
     percentageProductExcludeTag: metafield?.percentageProductExcludeTag ?? "",
@@ -141,6 +157,18 @@ export const loader = async ({ params, request }) => {
     statusSaleCashbackTag: metafield?.statusSaleCashbackTag ?? "",
     percentageCashbackTag: metafield?.percentageCashbackTag ?? "",
     messageSaleCashbackTag: metafield?.messageSaleCashbackTag ?? "",
+
+    statusSpecificProductForOther: metafield?.statusSpecificProductForOther ?? "",
+    percentageSpecificProductForOther: metafield?.percentageSpecificProductForOther ?? "",
+    cantSpecificProductForOther: metafield?.cantSpecificProductForOther ?? "",
+    cantSpecificProductForOtherY: metafield?.cantSpecificProductForOtherY ?? "",
+    messageSpecificProductForOther: metafield?.messageSpecificProductForOther ?? "",
+    productDiscountForTag: metafield?.productDiscountForTag ?? "",
+    productDiscountForExcludeTag: metafield?.productDiscountForExcludeTag ?? "",
+    productDiscountForTagCashback: metafield?.productDiscountForTagCashback ?? "",
+    productDiscountBuyXGetY: metafield?.productDiscountBuyXGetY ?? "",
+    productDiscountBuyXGetYExclude: metafield?.productDiscountBuyXGetYExclude ?? "",
+    statusDiscountBuyXGetYByLineItems: metafield?.statusDiscountBuyXGetYByLineItems ?? "",
     discountTitle: responseJson.data.discountNode?.discount?.title,
     combinesWith: {
       orderDiscounts: responseJson.data.discountNode?.discount?.combinesWith.orderDiscounts,
@@ -183,6 +211,9 @@ export const action = async ({ params, request }) => {
       `#graphql
           mutation CreateAutomaticDiscount($discount: DiscountAutomaticAppInput!) {
             discountCreate: discountAutomaticAppCreate(automaticAppDiscount: $discount) {
+              automaticAppDiscount {
+                discountId
+              }
               userErrors {
                 code
                 message
@@ -206,14 +237,28 @@ export const action = async ({ params, request }) => {
                   messageSaleCantProduct: configuration.messageSaleCantProduct,
                   statusSaleProductTag: configuration.statusSaleProductTag,
                   percentageProductTag: configuration.percentageProductTag,
-                  selectedProductTags: configuration.selectedProductTags.trim().split(","),
+                  // selectedProductTags: configuration.selectedProductTags.trim().split(","),
+                  selectedProductTags: configuration.selectedProductTags,
                   messageSaleProductTag: configuration.messageSaleProductTag,
                   statusSaleProductExcludeTag: configuration.statusSaleProductExcludeTag,
                   percentageProductExcludeTag: configuration.percentageProductExcludeTag,
                   messageSaleProductExcludeTag: configuration.messageSaleProductExcludeTag,
                   statusSaleCashbackTag: configuration.statusSaleCashbackTag,
                   percentageCashbackTag: configuration.percentageCashbackTag,
-                  messageSaleCashbackTag: configuration.messageSaleCashbackTag
+                  messageSaleCashbackTag: configuration.messageSaleCashbackTag,
+
+                  statusSpecificProductForOther: configuration.statusSpecificProductForOther,
+                  percentageSpecificProductForOther: configuration.percentageSpecificProductForOther,
+                  cantSpecificProductForOther: configuration.cantSpecificProductForOther,
+                  cantSpecificProductForOtherY: configuration.cantSpecificProductForOtherY,
+                  messageSpecificProductForOther: configuration.messageSpecificProductForOther,
+                  productDiscountForTag: configuration.productDiscountForTag,
+                  productDiscountForExcludeTag: configuration.productDiscountForExcludeTag,
+                  productDiscountForTagCashback: configuration.productDiscountForTagCashback,
+                  productDiscountBuyXGetY: configuration.productDiscountBuyXGetY,
+                  productDiscountBuyXGetYExclude: configuration.productDiscountBuyXGetYExclude,
+                  statusDiscountBuyXGetYByLineItems: configuration.statusDiscountBuyXGetYByLineItems,
+                  
                 }),
               },
             ],
@@ -223,9 +268,12 @@ export const action = async ({ params, request }) => {
     );
   
     const responseJson = await response.json();
+    console.log("Create response:", JSON.stringify(responseJson, null, 2));
     const errors = responseJson.data.discountCreate?.userErrors;
     return json({ errors });
   }else{
+    console.log("Updating discount with metafieldID:", configuration.metafieldID);
+    
     const discountCustomizationInput = {
       ...baseDiscount,
       metafields: [
@@ -239,14 +287,27 @@ export const action = async ({ params, request }) => {
             messageSaleCantProduct: configuration.messageSaleCantProduct,
             statusSaleProductTag: configuration.statusSaleProductTag,
             percentageProductTag: configuration.percentageProductTag,
-            selectedProductTags: configuration.selectedProductTags.trim().split(","),
+            selectedProductTags: configuration.selectedProductTags,
+            // selectedProductTags: configuration.selectedProductTags.trim().split(","),
             messageSaleProductTag: configuration.messageSaleProductTag,
             statusSaleProductExcludeTag: configuration.statusSaleProductExcludeTag,
             percentageProductExcludeTag: configuration.percentageProductExcludeTag,
             messageSaleProductExcludeTag: configuration.messageSaleProductExcludeTag,
             statusSaleCashbackTag: configuration.statusSaleCashbackTag,
             percentageCashbackTag: configuration.percentageCashbackTag,
-            messageSaleCashbackTag: configuration.messageSaleCashbackTag
+            messageSaleCashbackTag: configuration.messageSaleCashbackTag,
+
+            statusSpecificProductForOther: configuration.statusSpecificProductForOther,
+            percentageSpecificProductForOther: configuration.percentageSpecificProductForOther,
+            cantSpecificProductForOther: configuration.cantSpecificProductForOther,
+            cantSpecificProductForOtherY: configuration.cantSpecificProductForOtherY,
+            messageSpecificProductForOther: configuration.messageSpecificProductForOther,
+            productDiscountForTag: configuration.productDiscountForTag,
+            productDiscountForExcludeTag: configuration.productDiscountForExcludeTag,
+            productDiscountForTagCashback: configuration.productDiscountForTagCashback,
+            productDiscountBuyXGetY: configuration.productDiscountBuyXGetY,
+            productDiscountBuyXGetYExclude: configuration.productDiscountBuyXGetYExclude,
+            statusDiscountBuyXGetYByLineItems: configuration.statusDiscountBuyXGetYByLineItems
           }),
         },
       ],
@@ -274,6 +335,7 @@ export const action = async ({ params, request }) => {
     );
   
     const responseJson = await response.json();
+    console.log("Update response:", JSON.stringify(responseJson, null, 2));
     const errors = responseJson.data.discountUpdate?.userErrors;
     return json({ errors });
   }
@@ -294,17 +356,54 @@ export default function PromosLineItems() {
   const [checkedSaleProductTag, setCheckedSaleProductTag] = useState(loaderData.statusSaleProductTag);
   const [checkedSaleProductExcludeTag, setCheckedSaleProductExcludeTag] = useState(loaderData.statusSaleProductExcludeTag);
   const [checkedSaleCashbackTag, setCheckedSaleCashbackTag] = useState(loaderData.statusSaleCashbackTag);
+  const [checkedSpecificProductForOther, setSpecificProductForOther] = useState(loaderData?.statusSpecificProductForOther);
+
+  const [productDiscountForTag, setProductDiscountForTag] = useState(loaderData?.productDiscountForTag);
+  const [productDiscountForExcludeTag, setProductDiscountForExcludeTag] = useState(loaderData?.productDiscountForExcludeTag);
+  const [productDiscountForTagCashback, setProductDiscountForTagCashback] = useState(loaderData?.productDiscountForTagCashback);
+  const [productDiscountBuyXGetY, setProductDiscountBuyXGetY] = useState(loaderData?.productDiscountBuyXGetY);
+  const [productDiscountBuyXGetYExclude, setProductDiscountBuyXGetYExclude] = useState(loaderData?.productDiscountBuyXGetYExclude);
+  const [checkedDiscountBuyXGetYByLineItems, setCheckedDiscountBuyXGetYByLineItems] = useState(loaderData?.statusDiscountBuyXGetYByLineItems);
+
+  const [arrayTags, setArrayTags] = useState(loaderData?.selectedTags?.toString());
 
   const isLoading = navigation.state === "submitting";
   const submitErrors = actionData?.errors || [];
   const redirect = Redirect.create(app);
 
   useEffect(() => {
+
+    let tags = "";
+
     if (actionData?.errors.length === 0) {
       redirect.dispatch(Redirect.Action.ADMIN_SECTION, {
         name: Redirect.ResourceType.Discount,
       });
     }
+
+   if(productDiscountForTag!= undefined && productDiscountForTag != null && productDiscountForTag != ""){
+      tags += productDiscountForTag;  
+    }
+
+    if(productDiscountForExcludeTag != undefined && productDiscountForExcludeTag != null && productDiscountForExcludeTag != ""){
+      console.log("ingresa a excluye");
+      tags += productDiscountForExcludeTag;  
+      console.log(tags);
+    }
+
+    if(productDiscountForTagCashback != undefined && productDiscountForTagCashback != null && productDiscountForTagCashback != ""){
+      tags += productDiscountForTagCashback;  
+    }
+
+    if(productDiscountBuyXGetY != undefined && productDiscountBuyXGetY != null && productDiscountBuyXGetY != ""){
+      tags += productDiscountBuyXGetY;  
+    }
+
+    if(productDiscountBuyXGetYExclude != undefined && productDiscountBuyXGetYExclude != null && productDiscountBuyXGetYExclude != ""){
+      tags += productDiscountBuyXGetYExclude;  
+    }
+
+    setArrayTags(tags);
   }, [actionData]);
 
   const {
@@ -343,7 +442,19 @@ export default function PromosLineItems() {
         messageSaleProductExcludeTag: useField(loaderData.messageSaleProductExcludeTag?loaderData.messageSaleProductExcludeTag:""),
         statusSaleCashbackTag: useField(loaderData.statusSaleCashbackTag?loaderData.statusSaleCashbackTag:false),
         percentageCashbackTag: useField(loaderData.percentageCashbackTag?loaderData.percentageCashbackTag:""),
-        messageSaleCashbackTag: useField(loaderData.messageSaleCashbackTag?loaderData.messageSaleCashbackTag:"")
+        messageSaleCashbackTag: useField(loaderData.messageSaleCashbackTag?loaderData.messageSaleCashbackTag:""),
+
+        statusSpecificProductForOther: useField(loaderData.statusSpecificProductForOther?loaderData.statusSpecificProductForOther:false),
+        cantSpecificProductForOther: useField(loaderData.cantSpecificProductForOther?loaderData.cantSpecificProductForOther:0),
+        cantSpecificProductForOtherY: useField(loaderData.cantSpecificProductForOtherY?loaderData.cantSpecificProductForOtherY:0),
+        percentageSpecificProductForOther: useField(loaderData.percentageSpecificProductForOther?loaderData.percentageSpecificProductForOther:0),
+        messageSpecificProductForOther: useField(loaderData.messageSpecificProductForOther?loaderData.messageSpecificProductForOther:""),
+        productDiscountForTag: useField(loaderData.productDiscountForTag?loaderData.productDiscountForTag:""),
+        productDiscountForExcludeTag: useField(loaderData.productDiscountForExcludeTag?loaderData.productDiscountForExcludeTag:""),
+        productDiscountForTagCashback: useField(loaderData.productDiscountForTagCashback?loaderData.productDiscountForTagCashback:""),
+        productDiscountBuyXGetY: useField(loaderData.productDiscountBuyXGetY?loaderData.productDiscountBuyXGetY:""),
+        productDiscountBuyXGetYExclude: useField(loaderData.productDiscountBuyXGetYExclude?loaderData.productDiscountBuyXGetYExclude:""),
+        statusDiscountBuyXGetYByLineItems: useField(loaderData.statusDiscountBuyXGetYByLineItems?loaderData.statusDiscountBuyXGetYByLineItems:false),
       },
     },
     onSubmit: async (form) => {
@@ -361,14 +472,28 @@ export default function PromosLineItems() {
           statusSaleProductTag: checkedSaleProductTag,
           messageSaleCantProduct: form.configuration.messageSaleCantProduct,
           percentageProductTag: parseFloat(form.configuration.percentageProductTag),
-          selectedProductTags: form.configuration.selectedProductTags,
+          // selectedProductTags: form.configuration.selectedProductTags,
+          selectedProductTags: arrayTags?.split(","),
           messageSaleProductTag: form.configuration.messageSaleProductTag,
           statusSaleProductExcludeTag: checkedSaleProductExcludeTag,
           percentageProductExcludeTag: form.configuration.percentageProductExcludeTag,
           messageSaleProductExcludeTag: form.configuration.messageSaleProductExcludeTag,
           statusSaleCashbackTag: checkedSaleCashbackTag,
           percentageCashbackTag: form.configuration.percentageCashbackTag,
-          messageSaleCashbackTag: form.configuration.messageSaleCashbackTag
+          messageSaleCashbackTag: form.configuration.messageSaleCashbackTag,
+
+
+          statusSpecificProductForOther: checkedSpecificProductForOther,
+          percentageSpecificProductForOther: form.configuration.percentageSpecificProductForOther,
+          cantSpecificProductForOther: form.configuration.cantSpecificProductForOther,
+          cantSpecificProductForOtherY: form.configuration.cantSpecificProductForOtherY,
+          messageSpecificProductForOther: form.configuration.messageSpecificProductForOther,
+          productDiscountForTag: productDiscountForTag,
+          productDiscountForExcludeTag: productDiscountForExcludeTag,
+          productDiscountForTagCashback: productDiscountForTagCashback,
+          productDiscountBuyXGetY: productDiscountBuyXGetY,
+          productDiscountBuyXGetYExclude: productDiscountBuyXGetYExclude,
+          statusDiscountBuyXGetYByLineItems: checkedDiscountBuyXGetYByLineItems,
         },
       };
 
@@ -401,6 +526,8 @@ export default function PromosLineItems() {
     setCheckedSaleProductExcludeTag(false);
     setCheckedSaleProductTag(false);
     setCheckedSaleCashbackTag(false);
+    setSpecificProductForOther(false);
+    setCheckedDiscountBuyXGetYByLineItems(false);
   }); 
 
   const handleChangeSaleProductTag = useCallback((data) => {
@@ -408,6 +535,8 @@ export default function PromosLineItems() {
     setCheckedSaleProductExcludeTag(false);
     setCheckedSaleProductCant(false);
     setCheckedSaleCashbackTag(false);
+    setSpecificProductForOther(false);
+    setCheckedDiscountBuyXGetYByLineItems(false);
   }); 
 
   const handleChangeSaleProductExcludeTag = useCallback((data) => {
@@ -415,6 +544,8 @@ export default function PromosLineItems() {
     setCheckedSaleProductTag(false);
     setCheckedSaleProductCant(false);
     setCheckedSaleCashbackTag(false);
+    setSpecificProductForOther(false);
+    setCheckedDiscountBuyXGetYByLineItems(false);
   });
 
   const handleChangeSaleCashbackTag = useCallback((data) => {
@@ -422,6 +553,26 @@ export default function PromosLineItems() {
     setCheckedSaleProductTag(false);
     setCheckedSaleProductCant(false);
     setCheckedSaleProductExcludeTag(false);
+    setSpecificProductForOther(false);
+    setCheckedDiscountBuyXGetYByLineItems(false);
+  });
+
+  const handleSpecificProductForOther = useCallback((data) => {
+    setSpecificProductForOther(data);
+    setCheckedSaleCashbackTag(false);
+    setCheckedSaleProductTag(false);
+    setCheckedSaleProductCant(false);
+    setCheckedSaleProductExcludeTag(false);
+    // setCheckedDiscountBuyXGetYByLineItems(false);
+  });
+
+  const handleDiscountBuyXGetYByLineItems = useCallback((data) => {
+    // setSpecificProductForOther(false);
+    setCheckedSaleCashbackTag(false);
+    setCheckedSaleProductTag(false);
+    setCheckedSaleProductCant(false);
+    setCheckedSaleProductExcludeTag(false);
+    setCheckedDiscountBuyXGetYByLineItems(data);
   });
     
 
@@ -496,14 +647,7 @@ export default function PromosLineItems() {
                       <Text variant="headingMd" as="h2">
                         Promos con Tag
                       </Text>
-                    </Grid.Cell>
-                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 12, lg: 12, xl: 12}}>
-                      <TextField
-                          label="Tags que aplican"
-                          autoComplete="on"
-                          {...configuration.selectedProductTags}
-                      />
-                    </Grid.Cell>
+                    </Grid.Cell>                 
                   </Grid>    
                 </BlockStack>
                 <Box minHeight="30px"></Box>
@@ -519,7 +663,15 @@ export default function PromosLineItems() {
                         onChange={handleChangeSaleProductTag}
                       />
                     </Grid.Cell>
-                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 6, lg: 6, xl: 6}}>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
+                      <TextField
+                          label="Tags que aplican"
+                          autoComplete="on"
+                          value={productDiscountForTag}
+                          onChange={setProductDiscountForTag}
+                      />
+                    </Grid.Cell>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
                       <TextField
                         label="Porcentaje de descuento"
                         autoComplete="on"
@@ -527,7 +679,7 @@ export default function PromosLineItems() {
                         suffix="%"
                       />
                     </Grid.Cell>
-                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 6, lg: 6, xl: 6}}>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
                       <TextField
                         label="Mensaje del porcentaje de descuento"
                         autoComplete="on"
@@ -549,7 +701,17 @@ export default function PromosLineItems() {
                         onChange={handleChangeSaleProductExcludeTag}
                       />
                     </Grid.Cell>
-                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 6, lg: 6, xl: 6}}>
+
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
+                      <TextField
+                          label="Tags que excluyen"
+                          autoComplete="on"
+                          value={productDiscountForExcludeTag}
+                          onChange={setProductDiscountForExcludeTag}
+                      />
+                    </Grid.Cell>
+
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
                       <TextField
                         label="Porcentaje de descuento"
                         autoComplete="on"
@@ -557,7 +719,7 @@ export default function PromosLineItems() {
                         suffix="%"
                       />
                     </Grid.Cell>
-                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 6, lg: 6, xl: 6}}>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
                       <TextField
                         label="Mensaje del porcentaje de descuento"
                         autoComplete="on"
@@ -579,14 +741,22 @@ export default function PromosLineItems() {
                         onChange={handleChangeSaleCashbackTag}
                       />
                     </Grid.Cell>
-                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 6, lg: 6, xl: 6}}>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
+                      <TextField
+                          label="Tags que aplican"
+                          autoComplete="on"
+                          value={productDiscountForTagCashback}
+                          onChange={setProductDiscountForTagCashback}
+                      />
+                    </Grid.Cell>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
                       <TextField
                         label="Cashback de descuento"
                         autoComplete="on"
                         {...configuration.percentageCashbackTag}
                       />
                     </Grid.Cell>
-                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 6, lg: 6, xl: 6}}>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
                       <TextField
                         label="Mensaje del cashback de descuento"
                         autoComplete="on"
@@ -595,6 +765,73 @@ export default function PromosLineItems() {
                     </Grid.Cell>
                   </Grid>
                 </BlockStack>
+                <Box minHeight="30px"></Box>
+                <BlockStack gap="3">
+                  <Text variant="headingMd" as="h2">
+                    % de descuento en un producto especifico si compra N producto de tag especifico.
+                  </Text>
+                  <Grid>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 12, lg: 12, xl: 12}}>
+                      <Checkbox
+                        label="% de descuento en un producto especifico si compra N producto de tag especifico."
+                        checked={checkedSpecificProductForOther}
+                        onChange={handleSpecificProductForOther}
+                      />
+                    </Grid.Cell>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
+                      <TextField
+                          label="Tags que aplican"
+                          autoComplete="on"
+                          value={productDiscountBuyXGetY}
+                          onChange={setProductDiscountBuyXGetY}
+                      />
+                    </Grid.Cell>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
+                      <TextField
+                          label="Tags que excluyen"
+                          autoComplete="on"
+                          value={productDiscountBuyXGetYExclude}
+                          onChange={setProductDiscountBuyXGetYExclude}
+                      />
+                    </Grid.Cell>
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
+                      <TextField
+                        label="Porcentaje de descuento"
+                        autoComplete="on"
+                        {...configuration.percentageSpecificProductForOther}
+                      />
+                    </Grid.Cell> 
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
+                      <TextField
+                        label="Mensaje de la promo"
+                        autoComplete="on"
+                        {...configuration.messageSpecificProductForOther}
+                      />
+                    </Grid.Cell> 
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
+                      <TextField
+                        label="cantidad de productos x"
+                        autoComplete="on"
+                        {...configuration.cantSpecificProductForOther}
+                      />
+                    </Grid.Cell>  
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
+                      <TextField
+                        label="cantidad de productos y"
+                        autoComplete="on"
+                        {...configuration.cantSpecificProductForOtherY}
+                      />
+                    </Grid.Cell> 
+
+                    <Grid.Cell columnSpan={{xs: 12, sm: 12, md: 4, lg: 4, xl: 4}}>
+                      <Checkbox
+                        label="¿Por línea de Items?"
+                        checked={checkedDiscountBuyXGetYByLineItems}
+                        onChange={handleDiscountBuyXGetYByLineItems}
+                      />
+                    </Grid.Cell>
+                  </Grid>
+                </BlockStack>  
               </Card>
               <CombinationCard
                 combinableDiscountTypes={combinesWith}

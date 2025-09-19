@@ -1,9 +1,12 @@
-api_version = "2024-01"
+api_version = "2025-07"
 
 [[extensions]]
 handle = "discount-order"
 name = "t:name"
 description = "t:description"
+
+uid = "849b5e7a-e017-b862-8b12-fa2b69ca77ba3ddd9cc1"
+
 type = "function"
 
   [[extensions.targeting]]

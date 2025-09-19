@@ -1,5 +1,5 @@
 {
-  "name": "checkout-hoff-discounts",
+  "name": "ce-testing-gt-discounts",
   "private": true,
   "scripts": {
     "build": "remix build",
@@ -24,9 +24,9 @@
     "@remix-run/node": "^2.0.0",
     "@remix-run/react": "^2.0.0",
     "@remix-run/serve": "^2.0.0",
-    "@shopify/app": "^3.55.1",
+    "@shopify/app": "^3.58.2",
     "@shopify/app-bridge-react": "^3.7.9",
-    "@shopify/cli": "^3.55.1",
+    "@shopify/cli": "^3.84.1",
     "@shopify/discount-app-components": "^2.1.2",
     "@shopify/polaris": "^12.0.0",
     "@shopify/react-form": "^2.5.5",
